@@ -293,8 +293,8 @@ against the live DB, in sandboxed builds against the committed `.sqlx/` offline
 data. **After changing any query or migration, run `cargo sqlx prepare` and
 commit `.sqlx/`.**
 
-This project uses **jj** (Jujutsu) for version control; a `.git` directory
-exists for compatibility. Note that jj does not run git hooks.
+The repository lives at `sourcevive/rankoder` and uses plain **git** on `main`
+(branches, commits and tags via the git CLI).
 
 ### Versioning & releases
 
@@ -308,15 +308,16 @@ DB migrations — not a Rust API (rankoder ships a binary, not a library):
   [`git-cliff`](https://git-cliff.org) (in the dev shell) turns them into
   `CHANGELOG.md`.
 
-Cutting a release (jj cannot create tags itself — use the colocated `.git`):
+Cutting a release:
 
 ```sh
 # 1. bump version in Cargo.toml, then regenerate the changelog for the new tag
 git-cliff --tag vX.Y.Z -o CHANGELOG.md
 # 2. commit the bump + changelog
-jj commit -m "chore(release): X.Y.Z"
-# 3. tag it via git, then push the tag
+git commit -m "chore(release): X.Y.Z"
+# 3. tag it, then push the commit and the tag
 git tag -a vX.Y.Z -m "rankoder X.Y.Z"
+git push origin main vX.Y.Z
 ```
 
 Deployment stays on a rolling `main`; tags are milestones / rollback points
@@ -340,7 +341,7 @@ Add the flake as an input and import the module:
 
 ```nix
 {
-  inputs.rankoder.url = "github:youruser/rankoder";
+  inputs.rankoder.url = "github:sourcevive/rankoder";
 
   outputs = { nixpkgs, rankoder, ... }: {
     nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
@@ -480,28 +481,25 @@ WHERE mf.workflow_state = 'done' AND NOT (mf.transcode_spec ? 'vmaf');
 
 ## Roadmap
 
-Ordered by priority. The first items close out the current VMAF work; the later
-ones open new fronts.
+Ordered by priority. The project is active: the VMAF gate and the remediation
+dashboard are in service, and the items below are the next fronts.
 
 ### Near-term
 
-1. **Enable the VMAF quality gate.** The measurement is now trustworthy (frame
-   PTS aligned, log path made filename-safe) and the recorded distribution is
-   clean (~94–97). Finish the backfill rattrapage, then set `minVmaf ≈ 92` to
-   move the gate from *observe* to *protect* for new transcodes.
+1. **VMAF quality gate.** ✅ Live — the measurement is trustworthy (frame PTS
+   aligned, log path made filename-safe) and production runs with
+   `minVmaf = 92`, so new transcodes are *protected* rather than merely
+   observed.
 2. **Stats UI (phase 1).** ✅ Done — a server-rendered [dashboard](#dashboard)
    inside the binary (axum + maud, zero JS): per-state counts, space saved,
    backlog with projected savings, codec × state breakdown, failures by cause,
    VMAF distribution.
-3. **Maintenance UI (phase 2).** In progress — mutating [remediation
+3. **Maintenance UI (phase 2).** Mostly done — mutating [remediation
    actions](#remediation-actions) on the same dashboard (plain HTML forms, gated
-   by `UI_CONTROL_TOKEN`), replacing the one-shot env flags and NixOS rebuilds.
-   Done: **approve/reject pending batches** from the UI (coexists with MQTT —
-   unblocks the h264 backlog stuck behind the approval gate), per-cause failure
-   **requeue**, **delete quality-confirmed originals** from retention,
-   **re-verify quality skips** (re-encode + recompute VMAF, ignoring the stored
-   score, to recover encodes mis-rejected by a measurement artefact). Next:
-   on-demand VMAF backfill, re-analyse skips.
+   by `UI_CONTROL_TOKEN`): **approve/reject pending batches** (coexists with
+   MQTT), per-cause failure **requeue**, **delete quality-confirmed originals**
+   from retention, **re-verify quality skips** (re-encode + recompute VMAF,
+   ignoring the stored score). Next: on-demand VMAF backfill, re-analyse skips.
 
 ### Codec coverage
 
