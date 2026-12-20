@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO movies (id, title) VALUES ($1, 'reconcile test')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d7fa624d5ebc7c44f7f750bcfe1e00dbb8b3c5bcba33305ea2438ddec61ed47d"
+}

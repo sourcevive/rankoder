@@ -1,0 +1,62 @@
+# Rust
+/target/
+/debug/
+/release/
+/*.pot
+
+# Cargo
+/.cargo/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+
+# Database (local dev)
+/pgdata/
+*.pgdata/
+
+# Nix
+.direnv/
+.envrc
+/result
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+/logs/
+
+# AI
+.claude/
+CLAUDE.md
+
+# Syncthing
+.stfolder/
+.stignore
+
+# MCP local config
+.mcp.json
+
+
+# Added by cargo
+
+/target
+
+# Devenv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+
+# direnv
+.direnv
+
+# pre-commit
+.pre-commit-config.yaml

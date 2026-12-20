@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM media_files\n               WHERE workflow_state NOT IN ('done', 'skipped', 'failed')\n                 AND file_status = 'present'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "media_files",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2af76af3b478d586c54524b12b8d6cebce4eda14f278e02641f9a6eadd6aa5e3"
+}
